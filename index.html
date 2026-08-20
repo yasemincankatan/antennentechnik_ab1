@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Simulation – Frequenz und Wellenlänge</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      color: #20252b;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1100px, 94%);
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    header {
+      background: white;
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: normal;
+      margin: 0;
+      color: #555;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .question {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .frequency-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    input[type="number"] {
+      width: 130px;
+      padding: 9px;
+      font-size: 1rem;
+      border: 1px solid #bbb;
+      border-radius: 7px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: #e9edf2;
+      color: #20252b;
+    }
+
+    button:hover {
+      filter: brightness(0.96);
+    }
+
+    button.primary {
+      background: #20252b;
+      color: white;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .value-box {
+      background: #f4f6f8;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .value-box .label {
+      font-size: 0.85rem;
+      color: #606770;
+    }
+
+    .value-box .value {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 380px;
+      border: 1px solid #ccd2d8;
+      border-radius: 10px;
+      background: white;
+    }
+
+    .hint {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-left: 4px solid #555;
+      background: #f5f5f5;
+      border-radius: 4px;
+    }
+
+    .formula {
+      text-align: center;
+      font-size: 1.35rem;
+      padding: 10px;
+      font-weight: bold;
+    }
+
+    .task {
+      background: #f7f8fa;
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .task ol {
+      margin-bottom: 0;
+    }
+
+    footer {
+      text-align: center;
+      color: #666;
+      font-size: 0.85rem;
+      padding-top: 5px;
+    }
+
+    @media (max-width: 700px) {
+      .value-grid {
+        grid-template-columns: 1fr;
+      }
+
+      canvas {
+        height: 320px;
+      }
+
+      .container {
+        width: 96%;
+      }
+
+      .card,
+      header {
+        padding: 16px;
+      }
+
+      button {
+        flex-grow: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>Warum sind Antennen unterschiedlich groß?</h1>
+    <h2>Simulation: Elektromagnetische Wellen – Frequenz und Wellenlänge</h2>
+  </header>
+
+  <section class="card">
+
+    <div class="question">
+      Untersuchung: Welchen Einfluss hat die Frequenz auf die Wellenlänge?
+    </div>
+
+    <div class="controls">
+
+      <div>
+        <label for="frequencySlider">
+          Frequenz verändern
+        </label>
+
+        <input
+          id="frequencySlider"
+          type="range"
+          min="100"
+          max="5000"
+          step="1"
+          value="300"
+        >
+      </div>
+
+      <div class="frequency-row">
+        <label for="frequencyInput" style="margin:0;">
+          Frequenz:
+        </label>
+
+        <input
+          id="frequencyInput"
+          type="number"
+          min="100"
+          max="5000"
+          step="1"
+          value="300"
+        >
+
+        <span>MHz</span>
+      </div>
+
+      <div>
+        <label>Typische Frequenzen auswählen:</label>
+
+        <div class="preset-buttons">
+          <button data-frequency="100">100 MHz</button>
+          <button data-frequency="300">300 MHz</button>
+          <button data-frequency="433">433 MHz</button>
+          <button data-frequency="868">868 MHz</button>
+          <button data-frequency="2400">2,4 GHz</button>
+          <button data-frequency="5000">5 GHz</button>
+        </div>
+      </div>
+
+      <div>
+        <button id="animationButton" class="primary">
+          Animation stoppen
+        </button>
+      </div>
+
+    </div>
+
+    <div class="value-grid">
+
+      <div class="value-box">
+        <div class="label">Frequenz f</div>
+        <div class="value" id="frequencyDisplay">300 MHz</div>
+      </div>
+
+      <div class="value-box">
+        <div class="label">Wellenlänge λ</div>
+        <div class="value" id="wavelengthDisplay">1,00 m</div>
+      </div>
+
+      <div class="value-box">
+        <div class="label">Ausbreitungsgeschwindigkeit c</div>
+        <div class="value">3 · 10⁸ m/s</div>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <section class="card">
+
+    <canvas id="waveCanvas"></canvas>
+
+    <div class="hint">
+      <strong>Beobachtungsauftrag:</strong>
+      Verändere die Frequenz und beobachte besonders den Abstand zwischen
+      zwei aufeinanderfolgenden Wellenbergen. Dieser Abstand entspricht
+      einer Wellenlänge λ.
+    </div>
+
+    <div class="hint">
+      <strong>Wichtig:</strong>
+      Die Bewegung der Welle ist für die Darstellung stark verlangsamt.
+      Elektromagnetische Wellen breiten sich im Vakuum unabhängig von der
+      eingestellten Frequenz mit ungefähr
+      <strong>3 · 10⁸ m/s</strong> aus.
+    </div>
+
+  </section>
+
+
+  <section class="card">
+
+    <div class="formula">
+      c = λ · f
+      &nbsp;&nbsp;&nbsp;→&nbsp;&nbsp;&nbsp;
+      λ = c / f
+    </div>
+
+  </section>
+
+
+  <section class="card">
+
+    <div class="task">
+
+      <strong>Arbeitsauftrag</strong>
+
+      <ol>
+        <li>
+          Stelle zunächst <strong>100 MHz</strong> ein und beobachte die Welle.
+        </li>
+
+        <li>
+          Stelle anschließend <strong>868 MHz</strong> ein und vergleiche
+          den Abstand zwischen zwei Wellenbergen.
+        </li>
+
+        <li>
+          Stelle danach <strong>2,4 GHz</strong> und
+          <strong>5 GHz</strong> ein.
+        </li>
+
+        <li>
+          Formuliere einen Zusammenhang zwischen Frequenz und Wellenlänge.
+        </li>
+      </ol>
+
+    </div>
+
+  </section>
+
+  <footer>
+    Lernfeld 11 · Antennentechnik
+  </footer>
+
+</div>
+
+
+<script>
+  const c = 3e8;
+
+  const canvas = document.getElementById("waveCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const slider = document.getElementById("frequencySlider");
+  const frequencyInput = document.getElementById("frequencyInput");
+
+  const frequencyDisplay =
+    document.getElementById("frequencyDisplay");
+
+  const wavelengthDisplay =
+    document.getElementById("wavelengthDisplay");
+
+  const animationButton =
+    document.getElementById("animationButton");
+
+  let frequencyMHz = 300;
+  let phase = 0;
+  let animationRunning = true;
+
+  /*
+    Für die grafische Darstellung betrachten wir einen
+    festen räumlichen Ausschnitt von 3 Metern.
+  */
+  const displayedDistance = 3;
+
+
+  function resizeCanvas() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const dpr =
+      window.devicePixelRatio || 1;
+
+    canvas.width =
+      rect.width * dpr;
+
+    canvas.height =
+      rect.height * dpr;
+
+    ctx.setTransform(
+      dpr,
+      0,
+      0,
+      dpr,
+      0,
+      0
+    );
+  }
+
+
+  function calculateWavelength() {
+
+    const frequencyHz =
+      frequencyMHz * 1e6;
+
+    return c / frequencyHz;
+  }
+
+
+  function formatFrequency(mhz) {
+
+    if (mhz >= 1000) {
+
+      const ghz =
+        mhz / 1000;
+
+      return ghz
+        .toLocaleString(
+          "de-DE",
+          {
+            maximumFractionDigits: 3
+          }
+        ) + " GHz";
+    }
+
+    return mhz
+      .toLocaleString("de-DE")
+      + " MHz";
+  }
+
+
+  function formatWavelength(meters) {
+
+    if (meters >= 1) {
+
+      return meters.toLocaleString(
+        "de-DE",
+        {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }
+      ) + " m";
+    }
+
+    if (meters >= 0.1) {
+
+      return (meters * 100)
+        .toLocaleString(
+          "de-DE",
+          {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1
+          }
+        ) + " cm";
+    }
+
+    return (meters * 100)
+      .toLocaleString(
+        "de-DE",
+        {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }
+      ) + " cm";
+  }
+
+
+  function updateValues() {
+
+    frequencyDisplay.textContent =
+      formatFrequency(frequencyMHz);
+
+    wavelengthDisplay.textContent =
+      formatWavelength(
+        calculateWavelength()
+      );
+  }
+
+
+  function setFrequency(value) {
+
+    let newValue =
+      Number(value);
+
+    if (newValue < 100)
+      newValue = 100;
+
+    if (newValue > 5000)
+      newValue = 5000;
+
+    frequencyMHz =
+      newValue;
+
+    slider.value =
+      newValue;
+
+    frequencyInput.value =
+      newValue;
+
+    updateValues();
+  }
+
+
+  slider.addEventListener(
+    "input",
+    () => {
+
+      setFrequency(
+        slider.value
+      );
+
+    }
+  );
+
+
+  frequencyInput.addEventListener(
+    "input",
+    () => {
+
+      if (
+        frequencyInput.value !== ""
+      ) {
+
+        setFrequency(
+          frequencyInput.value
+        );
+
+      }
+
+    }
+  );
+
+
+  document
+    .querySelectorAll(
+      "[data-frequency]"
+    )
+    .forEach(
+      button => {
+
+        button.addEventListener(
+          "click",
+          () => {
+
+            setFrequency(
+              button.dataset.frequency
+            );
+
+          }
+        );
+
+      }
+    );
+
+
+  animationButton
+    .addEventListener(
+      "click",
+      () => {
+
+        animationRunning =
+          !animationRunning;
+
+        animationButton.textContent =
+          animationRunning
+            ? "Animation stoppen"
+            : "Animation starten";
+
+      }
+    );
+
+
+  function drawArrow(
+    x1,
+    y1,
+    x2,
+    y2
+  ) {
+
+    const headLength = 7;
+
+    const angle =
+      Math.atan2(
+        y2 - y1,
+        x2 - x1
+      );
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      x1,
+      y1
+    );
+
+    ctx.lineTo(
+      x2,
+      y2
+    );
+
+    ctx.stroke();
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      x2,
+      y2
+    );
+
+    ctx.lineTo(
+      x2 -
+      headLength *
+      Math.cos(
+        angle - Math.PI / 6
+      ),
+      y2 -
+      headLength *
+      Math.sin(
+        angle - Math.PI / 6
+      )
+    );
+
+    ctx.moveTo(
+      x2,
+      y2
+    );
+
+    ctx.lineTo(
+      x2 -
+      headLength *
+      Math.cos(
+        angle + Math.PI / 6
+      ),
+      y2 -
+      headLength *
+      Math.sin(
+        angle + Math.PI / 6
+      )
+    );
+
+    ctx.stroke();
+  }
+
+
+  function draw() {
+
+    const width =
+      canvas.getBoundingClientRect().width;
+
+    const height =
+      canvas.getBoundingClientRect().height;
+
+    ctx.clearRect(
+      0,
+      0,
+      width,
+      height
+    );
+
+
+    /*
+      Zeichenbereich
+    */
+
+    const left =
+      55;
+
+    const right =
+      25;
+
+    const top =
+      45;
+
+    const bottom =
+      60;
+
+    const graphWidth =
+      width - left - right;
+
+    const centerY =
+      (height - bottom + top) / 2;
+
+    const amplitude =
+      Math.min(
+        75,
+        height * 0.22
+      );
+
+
+    /*
+      Hintergrundlinien
+    */
+
+    ctx.strokeStyle =
+      "#e5e8eb";
+
+    ctx.lineWidth =
+      1;
+
+    for (
+      let meter = 0;
+      meter <= displayedDistance;
+      meter += 0.5
+    ) {
+
+      const x =
+        left +
+        (meter / displayedDistance)
+        * graphWidth;
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        x,
+        top
+      );
+
+      ctx.lineTo(
+        x,
+        height - bottom
+      );
+
+      ctx.stroke();
+    }
+
+
+    /*
+      Nulllinie
+    */
+
+    ctx.strokeStyle =
+      "#9aa2aa";
+
+    ctx.lineWidth =
+      1.2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      left,
+      centerY
+    );
+
+    ctx.lineTo(
+      width - right,
+      centerY
+    );
+
+    ctx.stroke();
+
+
+    /*
+      Achsenbeschriftung
+    */
+
+    ctx.fillStyle =
+      "#3d4349";
+
+    ctx.font =
+      "14px Arial";
+
+    ctx.fillText(
+      "Ausbreitungsrichtung",
+      left,
+      23
+    );
+
+    ctx.strokeStyle =
+      "#3d4349";
+
+    drawArrow(
+      left + 150,
+      18,
+      left + 235,
+      18
+    );
+
+
+    /*
+      Meter-Skala
+    */
+
+    for (
+      let meter = 0;
+      meter <= displayedDistance;
+      meter += 0.5
+    ) {
+
+      const x =
+        left +
+        (meter / displayedDistance)
+        * graphWidth;
+
+      ctx.strokeStyle =
+        "#555";
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        x,
+        height - bottom
+      );
+
+      ctx.lineTo(
+        x,
+        height - bottom + 7
+      );
+
+      ctx.stroke();
+
+      ctx.fillStyle =
+        "#555";
+
+      ctx.font =
+        "12px Arial";
+
+      const text =
+        meter
+        .toLocaleString(
+          "de-DE"
+        )
+        + " m";
+
+      ctx.fillText(
+        text,
+        x - 12,
+        height - bottom + 25
+      );
+    }
+
+
+    /*
+      Welle berechnen
+    */
+
+    const wavelength =
+      calculateWavelength();
+
+    ctx.strokeStyle =
+      "#1368ce";
+
+    ctx.lineWidth =
+      3;
+
+    ctx.beginPath();
+
+
+    for (
+      let px = 0;
+      px <= graphWidth;
+      px++
+    ) {
+
+      const distance =
+        (px / graphWidth)
+        * displayedDistance;
+
+      const y =
+        centerY -
+        amplitude *
+        Math.sin(
+          2 *
+          Math.PI *
+          (
+            distance /
+            wavelength
+            -
+            phase
+          )
+        );
+
+      const x =
+        left + px;
+
+      if (px === 0) {
+
+        ctx.moveTo(
+          x,
+          y
+        );
+
+      } else {
+
+        ctx.lineTo(
+          x,
+          y
+        );
+
+      }
+
+    }
+
+    ctx.stroke();
+
+
+    /*
+      Wellenlänge markieren.
+      Startpunkt wird so gewählt,
+      dass die Markierung möglichst
+      gut sichtbar bleibt.
+    */
+
+    if (
+      wavelength <
+      displayedDistance * 0.95
+    ) {
+
+      let startDistance =
+        Math.max(
+          wavelength * 0.25,
+          0.08
+        );
+
+      if (
+        startDistance +
+        wavelength >
+        displayedDistance
+      ) {
+
+        startDistance =
+          0;
+      }
+
+      const x1 =
+        left +
+        (
+          startDistance /
+          displayedDistance
+        ) *
+        graphWidth;
+
+      const x2 =
+        left +
+        (
+          (
+            startDistance +
+            wavelength
+          ) /
+          displayedDistance
+        ) *
+        graphWidth;
+
+      const lambdaY =
+        centerY -
+        amplitude -
+        24;
+
+      ctx.strokeStyle =
+        "#c43b31";
+
+      ctx.lineWidth =
+        2;
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        x1,
+        lambdaY
+      );
+
+      ctx.lineTo(
+        x2,
+        lambdaY
+      );
+
+      ctx.stroke();
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        x1,
+        lambdaY - 7
+      );
+
+      ctx.lineTo(
+        x1,
+        lambdaY + 7
+      );
+
+      ctx.moveTo(
+        x2,
+        lambdaY - 7
+      );
+
+      ctx.lineTo(
+        x2,
+        lambdaY + 7
+      );
+
+      ctx.stroke();
+
+      ctx.fillStyle =
+        "#c43b31";
+
+      ctx.font =
+        "bold 16px Arial";
+
+      ctx.fillText(
+        "λ",
+        (x1 + x2) / 2 - 5,
+        lambdaY - 8
+      );
+    }
+
+
+    /*
+      Zusatzinformation
+    */
+
+    ctx.fillStyle =
+      "#20252b";
+
+    ctx.font =
+      "14px Arial";
+
+    ctx.fillText(
+      "Darstellungsbereich: 3 m",
+      left,
+      height - 12
+    );
+
+
+    if (
+      animationRunning
+    ) {
+
+      /*
+        Dies ist nur eine
+        didaktisch verlangsamte
+        Phasenbewegung.
+
+        Sie repräsentiert NICHT
+        die reale Geschwindigkeit c.
+      */
+
+      phase += 0.006;
+
+    }
+
+    requestAnimationFrame(
+      draw
+    );
+  }
+
+
+  window.addEventListener(
+    "resize",
+    resizeCanvas
+  );
+
+
+  resizeCanvas();
+  updateValues();
+  draw();
+
+</script>
+
+</body>
+</html>
